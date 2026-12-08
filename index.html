@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카페 활동 잔디</title>
+<meta name="description" content="네이버 카페 활동일을 잔디로 보여줍니다">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --border: #d1d9e0; --card: #ffffff; --soft: #f6f8fa;
+    --l0: #eff2f5; --l1: #aceebb; --l2: #4ac26b; --l3: #2da44e; --l4: #116329;
+    --accent: #1f883d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --border: #3d444d; --card: #151b23; --soft: #151b23;
+      --l0: #151b23; --l1: #033a16; --l2: #196c2e; --l3: #2ea043; --l4: #56d364;
+      --accent: #3fb950;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+    font-size: 14px; line-height: 1.5;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+  header h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); }
+  header a { color: inherit; }
+  .members { display: grid; gap: 20px; margin-top: 28px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+  .card h2 { font-size: 18px; margin: 0; }
+  .years { display: flex; gap: 4px; flex-wrap: wrap; }
+  .years button {
+    font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+  }
+  .years button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .summary { margin: 14px 0 10px; color: var(--muted); }
+  .summary b { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 16px; }
+  .stat { background: var(--soft); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .stat .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat .k { color: var(--muted); font-size: 12px; }
+  .scroll { overflow-x: auto; padding-bottom: 4px; }
+  svg.grid { display: block; }
+  svg.grid text { fill: var(--muted); font-size: 10px; }
+  svg.grid rect { rx: 2; ry: 2; outline: 1px solid rgba(27,31,36,0.06); outline-offset: -1px; }
+  .legend { display: flex; align-items: center; justify-content: flex-end; gap: 3px; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  #tip {
+    position: fixed; pointer-events: none; z-index: 10; display: none;
+    background: #24292f; color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 6px; white-space: nowrap;
+  }
+  footer { margin-top: 32px; color: var(--muted); font-size: 12px; }
+  .error { padding: 16px; border: 1px solid #cf222e; border-radius: 8px; color: #cf222e; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title">카페 활동 잔디</h1>
+    <p id="sub">불러오는 중…</p>
+  </header>
+  <section class="members" id="members"></section>
+  <footer>글·댓글 내용은 저장하지 않으며, 날짜별 작성 개수만 기록합니다. 날짜는 한국 시간 기준입니다.</footer>
+</main>
+<div id="tip"></div>
+
+<script>
+const LEVEL_VARS = ['--l0', '--l1', '--l2', '--l3', '--l4'];
+const CELL = 11, GAP = 3, STEP = CELL + GAP, TOP = 18, LEFT = 28;
+const DAY_MS = 86400000;
+const tip = document.getElementById('tip');
+
+const fmtDate = (d) => d.toISOString().slice(0, 10);
+const parseDate = (s) => new Date(s + 'T00:00:00Z');
+const todayKst = () => fmtDate(new Date(Date.now() + 9 * 3600 * 1000));
+
+function level(n) {
+  if (!n) return 0;
+  if (n === 1) return 1;
+  if (n <= 3) return 2;
+  if (n <= 6) return 3;
+  return 4;
+}
+
+function combine(m) {
+  const days = {};
+  for (const [d, n] of Object.entries(m.articles || {})) (days[d] ??= { a: 0, c: 0 }).a = n;
+  for (const [d, n] of Object.entries(m.comments || {})) (days[d] ??= { a: 0, c: 0 }).c = n;
+  return days;
+}
+
+function streaks(days) {
+  const active = Object.keys(days).filter((d) => days[d].a + days[d].c > 0).sort();
+  let longest = 0, run = 0, prev = null;
+  for (const d of active) {
+    run = prev && parseDate(d) - parseDate(prev) === DAY_MS ? run + 1 : 1;
+    longest = Math.max(longest, run);
+    prev = d;
+  }
+  // 현재 연속: 오늘 또는 어제까지 이어진 기록
+  let current = 0;
+  let cursor = parseDate(todayKst());
+  if (!days[fmtDate(cursor)]) cursor = new Date(cursor - DAY_MS);
+  while (days[fmtDate(cursor)]) { current++; cursor = new Date(cursor - DAY_MS); }
+  return { longest, current, activeDays: active.length, first: active[0] };
+}
+
+function renderGrid(days, range) {
+  // range: { start, end } (Date, UTC 자정 기준), 일요일 시작 주 단위
+  const start = new Date(range.start - range.start.getUTCDay() * DAY_MS);
+  const weeks = Math.ceil(((range.end - start) / DAY_MS + 1) / 7);
+  const W = LEFT + weeks * STEP, H = TOP + 7 * STEP;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'grid');
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+  svg.setAttribute('role', 'img');
+
+  ['', '월', '', '수', '', '금', ''].forEach((t, i) => {
+    if (!t) return;
+    const el = document.createElementNS(ns, 'text');
+    el.setAttribute('x', 0); el.setAttribute('y', TOP + i * STEP + 9);
+    el.textContent = t; svg.appendChild(el);
+  });
+
+  let lastMonth = -1, total = 0;
+  for (let w = 0; w < weeks; w++) {
+    for (let dow = 0; dow < 7; dow++) {
+      const date = new Date(start.getTime() + (w * 7 + dow) * DAY_MS);
+      if (date < range.start || date > range.end) continue;
+      if (dow === 0 || date.getTime() === range.start.getTime()) {
+        const mo = date.getUTCMonth();
+        if (mo !== lastMonth && date.getUTCDate() <= 7) {
+          const el = document.createElementNS(ns, 'text');
+          el.setAttribute('x', LEFT + w * STEP); el.setAttribute('y', 10);
+          el.textContent = `${mo + 1}월`; svg.appendChild(el);
+          lastMonth = mo;
+        }
+      }
+      const key = fmtDate(date);
+      const v = days[key] || { a: 0, c: 0 };
+      const n = v.a + v.c;
+      total += n;
+      const r = document.createElementNS(ns, 'rect');
+      r.setAttribute('x', LEFT + w * STEP);
+      r.setAttribute('y', TOP + dow * STEP);
+      r.setAttribute('width', CELL); r.setAttribute('height', CELL);
+      r.setAttribute('fill', `var(${LEVEL_VARS[level(n)]})`);
+      r.dataset.tip = n
+        ? `${key} · 글 ${v.a} · 댓글 ${v.c}`
+        : `${key} · 활동 없음`;
+      svg.appendChild(r);
+    }
+  }
+  svg.setAttribute('aria-label', `활동 ${total}회`);
+  return { svg, total };
+}
+
+function legend() {
+  const el = document.createElement('div');
+  el.className = 'legend';
+  el.innerHTML = '적음 ' + LEVEL_VARS.map((v) => `<i style="background:var(${v})"></i>`).join('') + ' 많음';
+  return el;
+}
+
+function memberCard(m) {
+  const days = combine(m);
+  const st = streaks(days);
+  const years = [...new Set(Object.keys(days).map((d) => d.slice(0, 4)))].sort().reverse();
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="card-head">
+      <h2></h2>
+      <div class="years" role="group" aria-label="기간 선택"></div>
+    </div>
+    <div class="summary"></div>
+    <div class="scroll"></div>
+    <div class="stats">
+      <div class="stat"><div class="v">${st.activeDays.toLocaleString()}</div><div class="k">총 활동일</div></div>
+      <div class="stat"><div class="v">${st.current.toLocaleString()}일</div><div class="k">현재 연속</div></div>
+      <div class="stat"><div class="v">${st.longest.toLocaleString()}일</div><div class="k">최장 연속</div></div>
+      <div class="stat"><div class="v">${(m.totalArticles ?? 0).toLocaleString()}</div><div class="k">작성글</div></div>
+      <div class="stat"><div class="v">${(m.totalComments ?? 0).toLocaleString()}</div><div class="k">작성댓글</div></div>
+    </div>`;
+  card.querySelector('h2').textContent = m.name;
+  const yearsEl = card.querySelector('.years');
+  const scroll = card.querySelector('.scroll');
+  const summary = card.querySelector('.summary');
+
+  const options = [{ id: 'recent', label: '최근 1년' }, ...years.map((y) => ({ id: y, label: `${y}년` }))];
+  function show(id) {
+    const today = parseDate(todayKst());
+    const range = id === 'recent'
+      ? { start: new Date(today - 364 * DAY_MS), end: today }
+      : { start: parseDate(`${id}-01-01`), end: new Date(Math.min(parseDate(`${id}-12-31`), today)) };
+    const { svg, total } = renderGrid(days, range);
+    scroll.replaceChildren(svg, legend());
+    summary.innerHTML = `${id === 'recent' ? '최근 1년' : id + '년'} 동안 <b>${total.toLocaleString()}</b>회 활동`;
+    scroll.scrollLeft = scroll.scrollWidth;
+    for (const b of yearsEl.children) b.setAttribute('aria-pressed', String(b.dataset.id === id));
+  }
+  for (const o of options) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.id = o.id; b.textContent = o.label;
+    b.addEventListener('click', () => show(o.id));
+    yearsEl.appendChild(b);
+  }
+  show('recent');
+  return card;
+}
+
+document.addEventListener('mouseover', (e) => {
+  const t = e.target.dataset?.tip;
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.textContent = t;
+  tip.style.display = 'block';
+  const r = e.target.getBoundingClientRect();
+  tip.style.left = Math.max(4, Math.min(innerWidth - tip.offsetWidth - 4, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px';
+  tip.style.top = (r.top - tip.offsetHeight - 6) + 'px';
+});
+document.addEventListener('scroll', () => (tip.style.display = 'none'), true);
+
+fetch('data/activity.json', { cache: 'no-store' })
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((data) => {
+    document.title = `${data.cafeName} 활동 잔디`;
+    document.getElementById('title').textContent = `${data.cafeName} 활동 잔디`;
+    const updated = new Date(data.updatedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' });
+    const sub = document.getElementById('sub');
+    sub.innerHTML = '';
+    const a = document.createElement('a');
+    a.href = data.cafeUrl; a.textContent = data.cafeName; a.target = '_blank'; a.rel = 'noopener';
+    sub.append('네이버 카페 ', a, ` · 마지막 갱신 ${updated}`);
+    const box = document.getElementById('members');
+    for (const m of data.members) box.appendChild(memberCard(m));
+  })
+  .catch((e) => {
+    document.getElementById('sub').textContent = '';
+    document.getElementById('members').innerHTML = `<div class="error">데이터를 불러오지 못했습니다 (${e.message}).</div>`;
+  });
+</script>
+</body>
+</html>

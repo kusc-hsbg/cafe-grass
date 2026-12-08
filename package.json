@@ -1,0 +1,12 @@
+{
+  "name": "cafe-grass",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "collect": "node scripts/collect.mjs",
+    "refresh-cookie": "node scripts/refresh-cookie.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  }
+}
