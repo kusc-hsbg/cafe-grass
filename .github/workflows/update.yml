@@ -67,7 +67,7 @@ jobs:
           fi
 
       - name: 공개 파일만 모으기
-        run: mkdir _site && cp -r index.html data _site/
+        run: mkdir _site && cp -r index.html img data _site/
 
       - uses: actions/configure-pages@v5
 

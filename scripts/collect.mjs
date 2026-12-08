@@ -14,7 +14,7 @@
 // 공개 데이터에는 닉네임·memberKey·글/댓글 내용을 평문으로 남기지 않는다.
 //   data/index.json  : { sha256(정규화된 닉네임) → 회원 파일 id }
 //   data/m/{id}.json : 회원 한 명의 날짜별 글/댓글 수 (id = sha256(memberKey) 앞 16자)
-//   data/cafe.json   : 카페 전체 날짜별 합계 + 전신갑주 단계별 회원 수
+//   data/cafe.json   : 카페 id, 갱신 시각, 수집 시작일
 // 수집 진행 상태는 .cache/state.json (커밋하지 않음, Actions 에서는 actions/cache 로 유지).
 // 상태가 없으면 자동으로 전체 수집한다.
 //
@@ -90,7 +90,6 @@ function armorCount(member) {
 
 // 기간 지난 기록 잘라내기 + 카페 전체 합계 + 전신갑주 단계별 회원 수
 function writeSummary() {
-  const cafeDays = {};
   const armorDist = Array(RULES.pieces.length + 1).fill(0);
   const dir = path.join(DATA, 'm');
   const files = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
@@ -106,7 +105,6 @@ function writeSummary() {
     }
     const m = { articles, comments, totalArticles: sumDays(articles), totalComments: sumDays(comments) };
     writeJson(file, m);
-    for (const src of [articles, comments]) for (const [k, n] of Object.entries(src)) cafeDays[k] = (cafeDays[k] ?? 0) + n;
     armorDist[armorCount(m)]++;
     members++;
   }
@@ -120,9 +118,6 @@ function writeSummary() {
     cafeUrl: CONFIG.cafeUrl,
     updatedAt: new Date().toISOString(),
     since: SINCE,
-    memberCount: members,
-    armorDist,
-    days: trimDays(cafeDays),
   });
   console.log(`요약: 기간 ${SINCE}~ · 회원 ${members}명 · 갑주 단계별 ${armorDist.join('/')}`);
 }
