@@ -2,3 +2,4 @@ node_modules/
 .profile/
 .secrets/
 *.log
+.playwright-mcp/
