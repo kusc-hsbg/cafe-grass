@@ -85,7 +85,8 @@ const RULES = {
 function armorCount(member) {
   const vals = Object.values(addDays(member.articles, member.comments)).filter((n) => n > 0);
   const routine = vals.filter((n) => n >= RULES.routineMin).length;
-  return RULES.pieces.filter((p) => (p.type === 'routine' ? routine : vals.length) >= p.need).length;
+  const helmet = Math.max(...RULES.pieces.filter((p) => p.type === 'routine').map((p) => p.need));
+  return RULES.pieces.filter((p) => (p.type === 'routine' ? routine : vals.length) >= p.need && (p.type !== 'active' || routine >= helmet)).length;
 }
 
 // 기간 지난 기록 잘라내기 + 카페 전체 합계 + 전신갑주 단계별 회원 수

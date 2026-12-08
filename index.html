@@ -156,7 +156,9 @@ function renderArmor(m, nick) {
   const sums = Object.values(days).map((v) => v.a + v.c).filter((n) => n > 0);
   const routine = sums.filter((n) => n >= ROUTINE_MIN).length;
   const active = sums.length;
-  const owned = PIECES.filter((p) => (p.type === 'routine' ? routine : active) >= p.need).length;
+  const helmet = PIECES.find((p) => p.type === 'routine' && p.need === 50);
+  const has = (p) => (p.type === 'routine' ? routine : active) >= p.need && (p.type !== 'active' || routine >= helmet.need);
+  const owned = PIECES.filter(has).length;
 
   $('armorImg').src = `img/${owned + 1}.webp`;
   $('armorImg').alt = `${nick} 님의 전신갑주 ${owned}/6`;
@@ -168,10 +170,10 @@ function renderArmor(m, nick) {
   ].map(([v, k]) => `<div><b>${fmt(v)}</b><span>${k}</span></div>`).join('');
   $('pieces').innerHTML = PIECES.map((p) => {
     const cur = p.type === 'routine' ? routine : active;
-    const on = cur >= p.need;
+    const on = has(p);
     return `<li class="${on ? 'on' : 'off'}">
       <span class="name">${p.label}</span>
-      <span class="val">${on ? '완료' : `${fmt(cur)} / ${p.need}${p.type === 'routine' ? '회' : '일'}`}</span>
+      <span class="val">${on ? '완료' : `${fmt(Math.min(cur, p.need))} / ${p.need}${p.type === 'routine' ? '회' : '일'}`}</span>
       <div class="bar"><div style="width:${Math.min(100, (cur / p.need) * 100)}%"></div></div>
     </li>`;
   }).join('');
