@@ -93,6 +93,12 @@ try {
       stdio: ['pipe', 'inherit', 'inherit'],
     });
     console.log(`GitHub Secret NAVER_COOKIE 갱신 완료 (${REPO})`);
+    // 새 쿠키로 바로 수집·배포 한 번 실행
+    execFileSync('gh', ['workflow', 'run', 'update.yml', '--repo', REPO], {
+      env: { ...process.env, GH_TOKEN: token },
+      stdio: 'inherit',
+    });
+    console.log('GitHub 수집·배포를 시작했습니다.');
   }
 } catch (e) {
   const closed = /has been closed/.test(e.message);
