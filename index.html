@@ -252,17 +252,15 @@ async function nickHash(nick) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function enter(nick, { silent = false } = {}) {
+async function enter(nick) {
   INDEX ??= await fetch('data/index.json', { cache: 'no-store' }).then((r) => r.json());
   const id = INDEX[await nickHash(nick)];
   if (!id) {
-    if (silent) { localStorage.removeItem('cafeGrassNick'); return showLogin(); }
     $('loginMsg').textContent = '이 닉네임의 활동 기록을 찾지 못했습니다.';
     $('loginMsg').hidden = false;
     return;
   }
   const m = await fetch(`data/m/${id}.json`, { cache: 'no-store' }).then((r) => r.json());
-  localStorage.setItem('cafeGrassNick', nick);
   $('login').hidden = true;
   $('me').hidden = false;
   renderArmor(m, nick);
@@ -281,7 +279,6 @@ $('login').addEventListener('submit', (e) => {
   if (nick) enter(nick).catch((err) => { $('loginMsg').textContent = '불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'; $('loginMsg').hidden = false; });
 });
 $('logout').addEventListener('click', () => {
-  localStorage.removeItem('cafeGrassNick');
   $('nick').value = '';
   for (const [b, p] of [['grassBtn', 'grass'], ['rulesBtn', 'rules']]) { $(p).hidden = true; $(b).setAttribute('aria-expanded', 'false'); }
   showLogin();
@@ -293,8 +290,7 @@ fetch('data/cafe.json', { cache: 'no-store' })
     CAFE_ID = data.cafeId;
     const d = new Date(data.updatedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
     $('sub').textContent = `마지막 갱신 ${d}`;
-    const saved = localStorage.getItem('cafeGrassNick');
-    if (saved) { $('nick').value = saved; await enter(saved, { silent: true }); } else showLogin();
+    showLogin(); // 접속할 때마다 로그인 화면부터
   })
   .catch((e) => { $('sub').innerHTML = '<span class="error">데이터를 불러오지 못했습니다.</span>'; });
 </script>
