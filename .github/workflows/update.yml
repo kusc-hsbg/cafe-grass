@@ -20,6 +20,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -30,16 +31,34 @@ jobs:
         with:
           node-version: 24
 
+      # 코드 push 때는 수집 없이 배포만 한다
+      - name: 수집 상태 복원
+        if: github.event_name != 'push'
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache
+          key: state-${{ github.run_id }}
+          restore-keys: state-
+
       - name: 카페 활동 수집
+        if: github.event_name != 'push'
         env:
           NAVER_COOKIE: ${{ secrets.NAVER_COOKIE }}
         run: node scripts/collect.mjs
 
+      - name: 수집 상태 저장
+        if: github.event_name != 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache
+          key: state-${{ github.run_id }}
+
       - name: 데이터 커밋
+        if: github.event_name != 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/activity.json
+          git add -A data
           if git diff --cached --quiet; then
             echo "변경 없음"
           else
@@ -47,11 +66,14 @@ jobs:
             git push
           fi
 
+      - name: 공개 파일만 모으기
+        run: mkdir _site && cp -r index.html data _site/
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
       - id: deploy
         uses: actions/deploy-pages@v4

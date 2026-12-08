@@ -3,89 +3,219 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>카페 활동 잔디</title>
-<meta name="description" content="네이버 카페 활동일을 잔디로 보여줍니다">
+<title>전신갑주</title>
+<meta name="description" content="카페 활동으로 전신갑주를 하나씩 입어 갑니다">
+<link rel="preload" as="image" href="img/1.webp">
 <style>
   :root {
-    --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --border: #d1d9e0; --card: #ffffff; --soft: #f6f8fa;
-    --l0: #eff2f5; --l1: #aceebb; --l2: #4ac26b; --l3: #2da44e; --l4: #116329;
-    --accent: #1f883d;
+    --bg: #f6f7fb; --fg: #1f2330; --muted: #5e6478; --border: #dde1ea; --card: #ffffff; --soft: #f1f3f9;
+    --brand-50: #eef2ff; --brand-500: #6366f1; --brand-600: #4f46e5; --brand-700: #4338ca;
+    --l0: #ebedf0; --l1: #9be9a8; --l2: #40c463; --l3: #30a14e; --l4: #216e39;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --border: #3d444d; --card: #151b23; --soft: #151b23;
-      --l0: #151b23; --l1: #033a16; --l2: #196c2e; --l3: #2ea043; --l4: #56d364;
-      --accent: #3fb950;
+      --bg: #0e1016; --fg: #e7e9f0; --muted: #9aa0b3; --border: #2c3140; --card: #161a23; --soft: #1b2030;
+      --brand-50: #1e1b4b; --brand-500: #818cf8; --brand-600: #a5b4fc; --brand-700: #c7d2fe;
+      --l0: #1b2030; --l1: #0e4429; --l2: #006d32; --l3: #26a641; --l4: #39d353;
     }
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--fg);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
-    font-size: 14px; line-height: 1.5;
+    font-size: 14px; line-height: 1.55;
   }
-  main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
-  header h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.02em; }
-  header p { margin: 0; color: var(--muted); }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 16px 64px; }
+  header h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
   header a { color: inherit; }
-  .members { display: grid; gap: 20px; margin-top: 28px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
-  .card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
-  .card h2 { font-size: 18px; margin: 0; }
-  .years { display: flex; gap: 4px; flex-wrap: wrap; }
-  .years button {
-    font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
-    border: 1px solid var(--border); background: transparent; color: var(--muted);
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-top: 16px; }
+  [hidden] { display: none !important; }
+  .muted { color: var(--muted); }
+
+  /* 로그인 */
+  .login { display: grid; grid-template-columns: 160px 1fr; gap: 20px; align-items: center; }
+  .login img { width: 100%; height: auto; border-radius: 12px; background: #fff; }
+  .login h2 { font-size: 18px; margin: 0 0 4px; }
+  .login p { margin: 0 0 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=text] {
+    flex: 1 1 200px; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--fg); min-width: 0;
   }
-  .years button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .summary { margin: 14px 0 10px; color: var(--muted); }
-  .summary b { color: var(--fg); font-variant-numeric: tabular-nums; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 16px; }
-  .stat { background: var(--soft); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
-  .stat .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .stat .k { color: var(--muted); font-size: 12px; }
+  input[type=text]:focus { outline: 2px solid var(--brand-500); outline-offset: 1px; }
+  .btn { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--brand-600); background: var(--brand-600); color: #fff; cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--muted); border-color: var(--border); font-weight: 500; padding: 6px 12px; font-size: 13px; }
+  .msg { color: #d1242f; margin: 10px 0 0 !important; }
+  .hint { font-size: 12px; margin: 10px 0 0 !important; }
+
+  /* 전신갑주 */
+  .armor { display: grid; grid-template-columns: minmax(180px, 280px) 1fr; gap: 24px; align-items: start; }
+  .figure { border-radius: 16px; overflow: hidden; border: 2px solid var(--border); background: #fff; }
+  .figure img { display: block; width: 100%; height: auto; }
+  .figure.golden { border: 3px solid #fbbf24; animation: glow 2s ease-in-out infinite; }
+  @keyframes glow { 0%,100% { box-shadow: 0 0 14px 4px rgba(251,191,36,.6); } 50% { box-shadow: 0 0 28px 10px rgba(251,191,36,.95); } }
+  @media (prefers-reduced-motion: reduce) { .figure.golden { animation: none; box-shadow: 0 0 18px 6px rgba(251,191,36,.7); } }
+  .who { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .who h2 { font-size: 20px; margin: 0; word-break: break-all; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 16px; color: var(--muted); font-size: 13px; }
+  .facts b { color: var(--brand-600); font-variant-numeric: tabular-nums; }
+  .today { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 12px; border-radius: 12px; background: var(--soft); margin-bottom: 14px; font-size: 13px; }
+  .dots { display: flex; gap: 4px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--border); }
+  .dots i.on { background: var(--brand-500); }
+  .pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .piece { border: 1.5px solid var(--border); border-radius: 12px; padding: 9px 11px; background: var(--bg); }
+  .piece.on { border-color: var(--brand-500); background: var(--brand-50); }
+  .piece .name { font-size: 13px; font-weight: 600; }
+  .piece:not(.on) .name { color: var(--muted); font-weight: 500; }
+  .piece.on .name { color: var(--brand-700); }
+  .piece .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .piece .sub em { font-style: normal; color: var(--brand-600); font-weight: 600; }
+  .bar { height: 4px; border-radius: 99px; background: var(--border); overflow: hidden; margin-top: 6px; }
+  .bar > div { height: 100%; background: var(--brand-500); border-radius: 99px; }
+  .total { margin-top: 16px; }
+  .total .lbl { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .total .bar { height: 10px; }
+  .total .bar > div { background: linear-gradient(90deg, var(--brand-500), var(--brand-600)); }
+  .total.full .bar > div { background: linear-gradient(90deg, #f59e0b, #fde68a, #ff8c00, #fde68a, #f59e0b); box-shadow: 0 0 10px rgba(251,191,36,.8); }
+  .done { text-align: center; font-weight: 700; color: #d97706; margin: 10px 0 0; }
+
+  /* 접이식 */
+  details.card { padding: 0; }
+  details > summary {
+    list-style: none; cursor: pointer; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-weight: 600; font-size: 15px; border-radius: 16px;
+  }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::after { content: '열기 ▾'; font-size: 12px; font-weight: 500; color: var(--muted); }
+  details[open] > summary::after { content: '닫기 ▴'; }
+  details > summary:focus-visible { outline: 2px solid var(--brand-500); outline-offset: -2px; }
+  details > .body { padding: 0 20px 20px; }
+
+  /* 잔디 */
+  .years { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+  .years button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 99px; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--muted); }
+  .years button[aria-pressed="true"] { background: var(--brand-600); border-color: var(--brand-600); color: #fff; }
+  .summary { margin: 0 0 8px; color: var(--muted); }
+  .summary b { color: var(--fg); }
   .scroll { overflow-x: auto; padding-bottom: 4px; }
   svg.grid { display: block; }
   svg.grid text { fill: var(--muted); font-size: 10px; }
-  svg.grid rect { rx: 2; ry: 2; outline: 1px solid rgba(27,31,36,0.06); outline-offset: -1px; }
-  .legend { display: flex; align-items: center; justify-content: flex-end; gap: 3px; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  svg.grid rect.r { stroke: var(--brand-600); stroke-width: 1.5; }
+  .legend { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 3px; color: var(--muted); font-size: 12px; margin-top: 6px; }
   .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-  #tip {
-    position: fixed; pointer-events: none; z-index: 10; display: none;
-    background: #24292f; color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 6px; white-space: nowrap;
+  .legend .rbox { outline: 1.5px solid var(--brand-600); outline-offset: -1.5px; background: var(--l3); margin-left: 10px; }
+
+  /* 카페 현황 */
+  .dist { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  .dist div { text-align: center; background: var(--soft); border-radius: 12px; padding: 8px 4px; }
+  .dist img { width: 56px; height: auto; display: block; margin: 0 auto 4px; border-radius: 8px; background: #fff; }
+  .dist b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .dist span { font-size: 11px; color: var(--muted); }
+  .rules ol { margin: 0; padding-left: 20px; }
+  .rules li { margin: 4px 0; }
+
+  #tip { position: fixed; pointer-events: none; z-index: 10; display: none; background: #24292f; color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 6px; white-space: nowrap; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 12px; }
+  .error { color: #d1242f; }
+
+  @media (max-width: 560px) {
+    .login { grid-template-columns: 96px 1fr; gap: 14px; }
+    .armor { grid-template-columns: 1fr; }
+    .figure { max-width: 240px; width: 100%; margin: 0 auto; }
   }
-  footer { margin-top: 32px; color: var(--muted); font-size: 12px; }
-  .error { padding: 16px; border: 1px solid #cf222e; border-radius: 8px; color: #cf222e; }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1 id="title">카페 활동 잔디</h1>
+    <h1 id="title">전신갑주</h1>
     <p id="sub">불러오는 중…</p>
   </header>
-  <section class="members" id="members"></section>
-  <footer>글·댓글 내용은 저장하지 않으며, 날짜별 작성 개수만 기록합니다. 날짜는 한국 시간 기준입니다.</footer>
+
+  <form class="card login" id="login" hidden>
+    <img src="img/1.webp" alt="">
+    <div>
+      <h2>내 전신갑주 보기</h2>
+      <p class="muted">카페 닉네임을 입력하면 비밀번호 없이 들어갑니다.</p>
+      <div class="row">
+        <input type="text" id="nick" autocomplete="nickname" placeholder="카페 닉네임" required aria-label="카페 닉네임">
+        <button class="btn" type="submit">들어가기</button>
+      </div>
+      <p class="msg" id="loginMsg" role="alert" hidden></p>
+      <p class="hint muted">띄어쓰기·대소문자는 구분하지 않습니다.</p>
+    </div>
+  </form>
+
+  <section id="me" hidden>
+    <div class="card armor">
+      <div class="figure" id="figure"><img id="armorImg" src="img/1.webp" alt=""></div>
+      <div>
+        <div class="who">
+          <h2 id="meName"></h2>
+          <button class="btn ghost" type="button" id="logout">다른 닉네임</button>
+        </div>
+        <div class="facts" id="facts"></div>
+        <div class="today" id="today"></div>
+        <div class="pieces" id="pieces"></div>
+        <div class="total" id="total"></div>
+      </div>
+    </div>
+    <details class="card" id="meGrass">
+      <summary>내 활동 잔디</summary>
+      <div class="body"></div>
+    </details>
+  </section>
+
+  <details class="card" id="cafeBox">
+    <summary>카페 전체 현황</summary>
+    <div class="body">
+      <p class="muted" style="margin:0 0 10px">전신갑주 단계별 회원 수</p>
+      <div class="dist" id="dist"></div>
+      <div id="cafeGrass" style="margin-top:20px"></div>
+    </div>
+  </details>
+
+  <details class="card rules">
+    <summary>규칙 안내</summary>
+    <div class="body">
+      <ol>
+        <li>하루에 <b>글과 댓글을 합쳐 3개 이상</b> 쓰면 그날 <b>루틴 완료 🔥</b>입니다.</li>
+        <li>루틴 완료 누적 <b>7회</b> 진리의 허리띠, <b>14회</b> 의의 호심경, <b>21회</b> 평안의 복음의 신, <b>30회</b> 믿음의 방패, <b>50회</b> 구원의 투구.</li>
+        <li>글이나 댓글을 하나라도 쓴 날이 누적 <b>150일</b>이 되면 성령의 검.</li>
+        <li>여섯 가지를 모두 입으면 <b>전신갑주 완성</b>입니다.</li>
+        <li>올해와 최근 1년 동안의 기록만 집계합니다<span id="sinceNote"></span>. 기간이 지난 기록은 빠집니다.</li>
+        <li>매일 0시 10분(한국 시간)에 카페 기록을 불러와 갱신합니다.</li>
+      </ol>
+    </div>
+  </details>
+
+  <footer>글·댓글 내용은 저장하지 않으며 날짜별 작성 개수만 기록합니다. 날짜는 한국 시간 기준입니다.</footer>
 </main>
 <div id="tip"></div>
 
 <script>
-const LEVEL_VARS = ['--l0', '--l1', '--l2', '--l3', '--l4'];
-const CELL = 11, GAP = 3, STEP = CELL + GAP, TOP = 18, LEFT = 28;
-const DAY_MS = 86400000;
-const tip = document.getElementById('tip');
+// ── 규칙 (scripts/collect.mjs 의 RULES 와 같아야 함) ─────────────────
+const ROUTINE_MIN = 3;           // 하루 글+댓글 3개 이상 → 루틴 완료
+const PIECES = [
+  { label: '진리의 허리띠',    need: 7,   type: 'routine' },
+  { label: '의의 호심경',      need: 14,  type: 'routine' },
+  { label: '평안의 복음의 신', need: 21,  type: 'routine' },
+  { label: '믿음의 방패',      need: 30,  type: 'routine' },
+  { label: '구원의 투구',      need: 50,  type: 'routine' },
+  { label: '성령의 검',        need: 150, type: 'active' },
+];
+// 입은 개수 n(0~6) → 이미지 n+1 (원본 tpc 의 ArmorCharacter 와 같음)
+const STAGE_LABEL = ['갑주 없음', '1개 착용', '2개 착용', '3개 착용', '4개 착용', '5개 착용', '전신갑주 완성'];
 
+const LEVEL_VARS = ['--l0', '--l1', '--l2', '--l3', '--l4'];
+const CELL = 11, GAP = 3, STEP = CELL + GAP, TOP = 18, LEFT = 28, DAY_MS = 86400000;
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => (n ?? 0).toLocaleString('ko-KR');
 const fmtDate = (d) => d.toISOString().slice(0, 10);
 const parseDate = (s) => new Date(s + 'T00:00:00Z');
 const todayKst = () => fmtDate(new Date(Date.now() + 9 * 3600 * 1000));
-
-function level(n) {
-  if (!n) return 0;
-  if (n === 1) return 1;
-  if (n <= 3) return 2;
-  if (n <= 6) return 3;
-  return 4;
-}
 
 function combine(m) {
   const days = {};
@@ -94,156 +224,213 @@ function combine(m) {
   return days;
 }
 
-function streaks(days) {
-  const active = Object.keys(days).filter((d) => days[d].a + days[d].c > 0).sort();
-  let longest = 0, run = 0, prev = null;
-  for (const d of active) {
-    run = prev && parseDate(d) - parseDate(prev) === DAY_MS ? run + 1 : 1;
-    longest = Math.max(longest, run);
-    prev = d;
-  }
-  // 현재 연속: 오늘 또는 어제까지 이어진 기록
-  let current = 0;
-  let cursor = parseDate(todayKst());
-  if (!days[fmtDate(cursor)]) cursor = new Date(cursor - DAY_MS);
-  while (days[fmtDate(cursor)]) { current++; cursor = new Date(cursor - DAY_MS); }
-  return { longest, current, activeDays: active.length, first: active[0] };
+function progress(days) {
+  const sums = Object.values(days).map((v) => v.a + v.c).filter((n) => n > 0);
+  const routine = sums.filter((n) => n >= ROUTINE_MIN).length;
+  const active = sums.length;
+  const owned = PIECES.filter((p) => (p.type === 'routine' ? routine : active) >= p.need);
+  const t = days[todayKst()];
+  return { routine, active, owned, full: owned.length === PIECES.length, today: t ? t.a + t.c : 0 };
 }
 
-function renderGrid(days, range) {
-  // range: { start, end } (Date, UTC 자정 기준), 일요일 시작 주 단위
+function level(n, s = 1) {
+  if (!n) return 0;
+  if (n <= 1 * s) return 1;
+  if (n <= 2 * s) return 2;
+  if (n <= 4 * s) return 3;
+  return 4;
+}
+
+// ── 전신갑주 카드 ─────────────────────────────────────────────
+function renderArmor(m, nick) {
+  const days = combine(m);
+  const p = progress(days);
+  const n = p.owned.length;
+  $('armorImg').src = `img/${n + 1}.webp`;
+  $('armorImg').alt = `${nick} 님의 전신갑주: ${STAGE_LABEL[n]} (${n}/6)`;
+  $('figure').classList.toggle('golden', p.full);
+  $('meName').textContent = nick;
+  $('facts').innerHTML =
+    `<span>🔥 루틴 완료 <b>${fmt(p.routine)}회</b></span>` +
+    `<span>📅 활동한 날 <b>${fmt(p.active)}일</b></span>` +
+    `<span>✍️ 글 <b>${fmt(m.totalArticles)}</b> · 댓글 <b>${fmt(m.totalComments)}</b></span>`;
+  const done = p.today >= ROUTINE_MIN;
+  $('today').innerHTML =
+    `<span>오늘 루틴</span><span class="dots" aria-hidden="true">${Array.from({ length: ROUTINE_MIN }, (_, i) => `<i class="${i < p.today ? 'on' : ''}"></i>`).join('')}</span>` +
+    `<span>${done ? '<b style="color:var(--brand-600)">완료 🔥</b>' : `${Math.min(p.today, ROUTINE_MIN)}/${ROUTINE_MIN}`}</span>` +
+    `<span class="muted" style="font-size:12px">· 오늘 활동은 다음 갱신 때 반영됩니다</span>`;
+  $('pieces').innerHTML = PIECES.map((pc) => {
+    const cur = pc.type === 'routine' ? p.routine : p.active;
+    const on = cur >= pc.need;
+    const unit = pc.type === 'routine' ? '회' : '일';
+    const what = pc.type === 'routine' ? '루틴' : '활동일';
+    return `<div class="piece${on ? ' on' : ''}">
+      <div class="name">${on ? '✦' : '○'} ${pc.label}</div>
+      ${on ? `<div class="sub">${what} ${pc.need}${unit} 달성</div>` : `
+      <div class="sub">${what} ${fmt(cur)}/${pc.need}${unit} <em>(${pc.need - cur}${unit} 남음)</em></div>
+      <div class="bar"><div style="width:${Math.round((cur / pc.need) * 100)}%"></div></div>`}
+    </div>`;
+  }).join('');
+  $('total').className = 'total' + (p.full ? ' full' : '');
+  $('total').innerHTML = `<div class="lbl"><span>전신갑주 달성도</span><b>${n} / 6</b></div>
+    <div class="bar"><div style="width:${(n / 6) * 100}%"></div></div>
+    ${p.full ? '<p class="done">✦ 전신갑주 완성! ✦</p>' : ''}`;
+  $('meGrass').querySelector('.body').replaceChildren(grassView(days));
+}
+
+// ── 잔디 ──────────────────────────────────────────────────────
+function renderGrid(days, range, opts) {
   const start = new Date(range.start - range.start.getUTCDay() * DAY_MS);
   const weeks = Math.ceil(((range.end - start) / DAY_MS + 1) / 7);
-  const W = LEFT + weeks * STEP, H = TOP + 7 * STEP;
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('class', 'grid');
-  svg.setAttribute('width', W);
-  svg.setAttribute('height', H);
-  svg.setAttribute('role', 'img');
-
-  ['', '월', '', '수', '', '금', ''].forEach((t, i) => {
-    if (!t) return;
-    const el = document.createElementNS(ns, 'text');
-    el.setAttribute('x', 0); el.setAttribute('y', TOP + i * STEP + 9);
-    el.textContent = t; svg.appendChild(el);
-  });
-
-  let lastMonth = -1, total = 0;
+  svg.setAttribute('width', LEFT + weeks * STEP);
+  svg.setAttribute('height', TOP + 7 * STEP);
+  const text = (x, y, t) => { const el = document.createElementNS(ns, 'text'); el.setAttribute('x', x); el.setAttribute('y', y); el.textContent = t; svg.appendChild(el); };
+  ['', '월', '', '수', '', '금', ''].forEach((t, i) => t && text(0, TOP + i * STEP + 9, t));
+  let lastMonth = -1, total = 0, routine = 0;
   for (let w = 0; w < weeks; w++) {
     for (let dow = 0; dow < 7; dow++) {
       const date = new Date(start.getTime() + (w * 7 + dow) * DAY_MS);
       if (date < range.start || date > range.end) continue;
-      if (dow === 0 || date.getTime() === range.start.getTime()) {
-        const mo = date.getUTCMonth();
-        if (mo !== lastMonth && date.getUTCDate() <= 7) {
-          const el = document.createElementNS(ns, 'text');
-          el.setAttribute('x', LEFT + w * STEP); el.setAttribute('y', 10);
-          el.textContent = `${mo + 1}월`; svg.appendChild(el);
-          lastMonth = mo;
-        }
+      const mo = date.getUTCMonth();
+      if (mo !== lastMonth && (dow === 0 || date.getTime() === range.start.getTime())) {
+        if (date.getUTCDate() <= 7 || lastMonth === -1) text(LEFT + w * STEP, 10, `${mo + 1}월`);
+        lastMonth = mo;
       }
       const key = fmtDate(date);
       const v = days[key] || { a: 0, c: 0 };
       const n = v.a + v.c;
       total += n;
+      const isRoutine = !opts.cafe && n >= ROUTINE_MIN;
+      if (isRoutine) routine++;
       const r = document.createElementNS(ns, 'rect');
-      r.setAttribute('x', LEFT + w * STEP);
-      r.setAttribute('y', TOP + dow * STEP);
-      r.setAttribute('width', CELL); r.setAttribute('height', CELL);
-      r.setAttribute('fill', `var(${LEVEL_VARS[level(n)]})`);
-      r.dataset.tip = n
-        ? `${key} · 글 ${v.a} · 댓글 ${v.c}`
-        : `${key} · 활동 없음`;
+      r.setAttribute('x', LEFT + w * STEP); r.setAttribute('y', TOP + dow * STEP);
+      r.setAttribute('width', CELL); r.setAttribute('height', CELL); r.setAttribute('rx', 2);
+      r.setAttribute('fill', `var(${LEVEL_VARS[level(n, opts.scale)]})`);
+      if (isRoutine) r.setAttribute('class', 'r');
+      r.dataset.tip = !n ? `${key} · 활동 없음`
+        : opts.cafe ? `${key} · 활동 ${fmt(n)}회`
+        : `${key} · 글 ${v.a} · 댓글 ${v.c}${isRoutine ? ' · 루틴 완료 🔥' : ''}`;
       svg.appendChild(r);
     }
   }
+  svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', `활동 ${total}회`);
-  return { svg, total };
+  return { svg, total, routine };
 }
 
-function legend() {
-  const el = document.createElement('div');
-  el.className = 'legend';
-  el.innerHTML = '적음 ' + LEVEL_VARS.map((v) => `<i style="background:var(${v})"></i>`).join('') + ' 많음';
-  return el;
-}
-
-function memberCard(m) {
-  const days = combine(m);
-  const st = streaks(days);
+function grassView(days, opts = {}) {
+  const wrap = document.createElement('div');
   const years = [...new Set(Object.keys(days).map((d) => d.slice(0, 4)))].sort().reverse();
-  const card = document.createElement('article');
-  card.className = 'card';
-  card.innerHTML = `
-    <div class="card-head">
-      <h2></h2>
-      <div class="years" role="group" aria-label="기간 선택"></div>
-    </div>
-    <div class="summary"></div>
-    <div class="scroll"></div>
-    <div class="stats">
-      <div class="stat"><div class="v">${st.activeDays.toLocaleString()}</div><div class="k">총 활동일</div></div>
-      <div class="stat"><div class="v">${st.current.toLocaleString()}일</div><div class="k">현재 연속</div></div>
-      <div class="stat"><div class="v">${st.longest.toLocaleString()}일</div><div class="k">최장 연속</div></div>
-      <div class="stat"><div class="v">${(m.totalArticles ?? 0).toLocaleString()}</div><div class="k">작성글</div></div>
-      <div class="stat"><div class="v">${(m.totalComments ?? 0).toLocaleString()}</div><div class="k">작성댓글</div></div>
-    </div>`;
-  card.querySelector('h2').textContent = m.name;
-  const yearsEl = card.querySelector('.years');
-  const scroll = card.querySelector('.scroll');
-  const summary = card.querySelector('.summary');
-
-  const options = [{ id: 'recent', label: '최근 1년' }, ...years.map((y) => ({ id: y, label: `${y}년` }))];
+  const vals = Object.values(days).map((v) => v.a + v.c).filter(Boolean).sort((a, b) => a - b);
+  opts.scale = opts.cafe ? Math.max(1, Math.ceil((vals[Math.floor(vals.length * 0.9)] || 1) / 4)) : 1;
+  wrap.innerHTML = '<div class="years" role="group" aria-label="기간"></div><p class="summary"></p><div class="scroll"></div>';
+  const [yearsEl, summary, scroll] = wrap.children;
+  const legend = document.createElement('div');
+  legend.className = 'legend';
+  legend.innerHTML = '적음 ' + LEVEL_VARS.map((v) => `<i style="background:var(${v})"></i>`).join('') + ' 많음' +
+    (opts.cafe ? '' : '<i class="rbox"></i> 루틴 완료');
   function show(id) {
     const today = parseDate(todayKst());
     const range = id === 'recent'
       ? { start: new Date(today - 364 * DAY_MS), end: today }
       : { start: parseDate(`${id}-01-01`), end: new Date(Math.min(parseDate(`${id}-12-31`), today)) };
-    const { svg, total } = renderGrid(days, range);
-    scroll.replaceChildren(svg, legend());
-    summary.innerHTML = `${id === 'recent' ? '최근 1년' : id + '년'} 동안 <b>${total.toLocaleString()}</b>회 활동`;
-    scroll.scrollLeft = scroll.scrollWidth;
+    const g = renderGrid(days, range, opts);
+    scroll.replaceChildren(g.svg, legend);
+    const label = id === 'recent' ? '최근 1년' : `${id}년`;
+    summary.innerHTML = opts.cafe
+      ? `${label} 동안 카페 전체 <b>${fmt(g.total)}</b>회 활동`
+      : `${label} 동안 <b>${fmt(g.total)}</b>회 활동 · 루틴 완료 <b>${fmt(g.routine)}</b>일`;
+    requestAnimationFrame(() => (scroll.scrollLeft = scroll.scrollWidth));
     for (const b of yearsEl.children) b.setAttribute('aria-pressed', String(b.dataset.id === id));
   }
-  for (const o of options) {
+  for (const o of [{ id: 'recent', label: '최근 1년' }, ...years.map((y) => ({ id: y, label: `${y}년` }))]) {
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.id = o.id; b.textContent = o.label;
     b.addEventListener('click', () => show(o.id));
     yearsEl.appendChild(b);
   }
   show('recent');
-  return card;
+  return wrap;
 }
 
+// 접힌 잔디를 열면 최신 날짜 쪽으로 스크롤
+document.addEventListener('toggle', (e) => {
+  if (e.target.open) e.target.querySelectorAll('.scroll').forEach((s) => (s.scrollLeft = s.scrollWidth));
+}, true);
+
+const tip = $('tip');
 document.addEventListener('mouseover', (e) => {
   const t = e.target.dataset?.tip;
   if (!t) { tip.style.display = 'none'; return; }
-  tip.textContent = t;
-  tip.style.display = 'block';
+  tip.textContent = t; tip.style.display = 'block';
   const r = e.target.getBoundingClientRect();
   tip.style.left = Math.max(4, Math.min(innerWidth - tip.offsetWidth - 4, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px';
   tip.style.top = (r.top - tip.offsetHeight - 6) + 'px';
 });
 document.addEventListener('scroll', () => (tip.style.display = 'none'), true);
 
-fetch('data/activity.json', { cache: 'no-store' })
+// ── 닉네임 로그인 (collect.mjs 의 nickHash 와 같은 규칙) ─────────────
+let CAFE_ID = null, INDEX = null;
+const normNick = (s) => s.normalize('NFC').replace(/\s+/g, '').toLowerCase();
+async function nickHash(nick) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`cafe-grass:${CAFE_ID}:${normNick(nick)}`));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function enter(nick, { silent = false } = {}) {
+  INDEX ??= await fetch('data/index.json', { cache: 'no-store' }).then((r) => r.json());
+  const id = INDEX[await nickHash(nick)];
+  if (!id) {
+    if (silent) { localStorage.removeItem('cafeGrassNick'); return showLogin(); }
+    $('loginMsg').textContent = `"${nick}" 닉네임의 활동 기록을 찾지 못했습니다. 카페 닉네임을 정확히 입력했는지 확인해 주세요.`;
+    $('loginMsg').hidden = false;
+    return;
+  }
+  const m = await fetch(`data/m/${id}.json`, { cache: 'no-store' }).then((r) => r.json());
+  localStorage.setItem('cafeGrassNick', nick);
+  $('login').hidden = true;
+  $('me').hidden = false;
+  renderArmor(m, nick);
+}
+
+function showLogin() {
+  $('me').hidden = true;
+  $('login').hidden = false;
+  $('loginMsg').hidden = true;
+  $('nick').focus();
+}
+
+$('login').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const nick = $('nick').value.trim();
+  if (nick) enter(nick).catch((err) => { $('loginMsg').textContent = '불러오기 실패: ' + err.message; $('loginMsg').hidden = false; });
+});
+$('logout').addEventListener('click', () => { localStorage.removeItem('cafeGrassNick'); $('nick').value = ''; showLogin(); });
+
+fetch('data/cafe.json', { cache: 'no-store' })
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then((data) => {
-    document.title = `${data.cafeName} 활동 잔디`;
-    document.getElementById('title').textContent = `${data.cafeName} 활동 잔디`;
+  .then(async (data) => {
+    CAFE_ID = data.cafeId;
+    document.title = `전신갑주 · ${data.cafeName}`;
+    $('title').textContent = `${data.cafeName} 전신갑주`;
     const updated = new Date(data.updatedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' });
-    const sub = document.getElementById('sub');
-    sub.innerHTML = '';
     const a = document.createElement('a');
-    a.href = data.cafeUrl; a.textContent = data.cafeName; a.target = '_blank'; a.rel = 'noopener';
-    sub.append('네이버 카페 ', a, ` · 마지막 갱신 ${updated}`);
-    const box = document.getElementById('members');
-    for (const m of data.members) box.appendChild(memberCard(m));
+    a.href = data.cafeUrl; a.textContent = '네이버 카페'; a.target = '_blank'; a.rel = 'noopener';
+    $('sub').replaceChildren(a, ` 활동 기록 · 마지막 갱신 ${updated} · 회원 ${fmt(data.memberCount)}명`);
+    if (data.since) $('sinceNote').textContent = ` (현재 ${data.since.replaceAll('-', '.')}부터)`;
+    const dist = data.armorDist || [];
+    $('dist').innerHTML = STAGE_LABEL.map((label, i) =>
+      `<div><img src="img/${i + 1}.webp" alt="" loading="lazy"><b>${fmt(dist[i])}</b><span>${label}</span></div>`).join('');
+    const cafeDays = Object.fromEntries(Object.entries(data.days).map(([d, n]) => [d, { a: n, c: 0 }]));
+    $('cafeGrass').replaceChildren(grassView(cafeDays, { cafe: true }));
+    const saved = localStorage.getItem('cafeGrassNick');
+    if (saved) { $('nick').value = saved; await enter(saved, { silent: true }); } else showLogin();
   })
   .catch((e) => {
-    document.getElementById('sub').textContent = '';
-    document.getElementById('members').innerHTML = `<div class="error">데이터를 불러오지 못했습니다 (${e.message}).</div>`;
+    $('sub').innerHTML = `<span class="error">데이터를 불러오지 못했습니다 (${e.message}).</span>`;
   });
 </script>
 </body>
